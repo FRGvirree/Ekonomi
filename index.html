@@ -3,520 +3,1168 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Victor & Sara — Ekonomi</title>
+
+  <!-- iOS Web App Meta Tags -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="V&S Ekonomi" />
-  <title>V&S Ekonomi</title>
+  <meta name="theme-color" content="#0f172a" />
+
+  <!-- App-ikon för iPhone hemskärm -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%230f172a'/%3E%3Cstop offset='100%25' stop-color='%231e293b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Ctext x='90' y='105' font-family='-apple-system, sans-serif' font-size='64' font-weight='800' fill='%2334d399' text-anchor='middle'%3EV%26S%3C/text%3E%3C/svg%3E" />
+
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <style>
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-      background-color: #F2F2F7;
-      color: #1C1C1E;
+    * {
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
       -webkit-tap-highlight-color: transparent;
-      padding-top: env(safe-area-inset-top);
-      padding-bottom: calc(85px + env(safe-area-inset-bottom));
     }
-    .ios-card {
-      background: #FFFFFF;
-      border-radius: 18px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+    body {
+      background-color: #f3f5f8;
+      color: #0f172a;
+      padding-bottom: calc(92px + env(safe-area-inset-bottom));
+      overscroll-behavior-y: none;
     }
-    .tab-bar {
-      padding-bottom: env(safe-area-inset-bottom);
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+    .top-header {
+      padding-top: calc(12px + env(safe-area-inset-top));
     }
-    input[type="number"]::-webkit-inner-spin-button,
-    input[type="number"]::-webkit-outer-spin-button {
+    .bottom-nav {
+      padding-bottom: calc(10px + env(safe-area-inset-bottom));
+    }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
       -webkit-appearance: none;
       margin: 0;
     }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+    .tab-view {
+      animation: fadeIn 0.16s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
   </style>
 </head>
-<body>
+<body class="antialiased selection:bg-emerald-200">
 
-  <!-- Header -->
-  <header class="sticky top-0 z-20 px-5 pt-4 pb-3 bg-[#F2F2F7]/90 backdrop-blur-md flex items-center justify-between">
-    <div>
-      <p class="text-xs font-semibold uppercase tracking-wider text-gray-400" id="currentMonthLabel">Månadsbudget</p>
-      <h1 class="text-2xl font-bold tracking-tight text-gray-900">Victor & Sara</h1>
+  <!-- TOPP-HEADER -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 pb-3 top-header">
+    <div class="max-w-lg mx-auto">
+      <div class="flex items-center justify-between mb-2.5">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center font-extrabold text-sm shadow-sm">
+            V&S
+          </div>
+          <div>
+            <h1 class="text-base font-bold text-slate-900 leading-tight">Victor & Sara</h1>
+            <p class="text-[11px] text-slate-500 font-medium">Hushållsbudget & Sparmål</p>
+          </div>
+        </div>
+
+        <!-- Synk-status & Inställningar -->
+        <button onclick="openSettingsModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200/80 active:scale-95 transition text-xs font-semibold text-slate-700">
+          <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span id="syncText">Lokal lagring</span>
+          <svg class="w-3.5 h-3.5 text-slate-500 ml-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Månadsväljare -->
+      <div class="flex items-center justify-between bg-slate-100 rounded-xl p-1">
+        <button onclick="changeMonth(-1)" aria-label="Föregående månad" class="w-9 h-8 flex items-center justify-center rounded-lg bg-white text-slate-700 shadow-xs active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+        </button>
+        <div id="currentMonthLabel" class="text-sm font-bold text-slate-800 capitalize tracking-tight">
+          November 2026
+        </div>
+        <button onclick="changeMonth(1)" aria-label="Nästa månad" class="w-9 h-8 flex items-center justify-center rounded-lg bg-white text-slate-700 shadow-xs active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+        </button>
+      </div>
     </div>
-    <button onclick="openSyncModal()" id="syncBadge" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 active:scale-95 transition">
-      <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-      Lokal lagring ⚙️
-    </button>
   </header>
 
-  <main class="px-4 space-y-4 max-w-lg mx-auto">
+  <!-- HUVUDINNEHÅLL -->
+  <main class="max-w-lg mx-auto px-4 pt-4 space-y-4">
 
-    <!-- VY 1: ÖVERSIKT & KÖP -->
-    <section id="view-overview" class="space-y-4">
+    <!-- ==================== FLIK 1: ÖVERSIKT ==================== -->
+    <section id="tab-overview" class="tab-view space-y-4">
 
-      <!-- Kvar att leva för-kort -->
-      <div class="ios-card p-5 bg-gradient-to-br from-slate-900 to-slate-800 text-white shadow-lg">
-        <div class="flex justify-between items-start">
-          <div>
-            <p class="text-xs font-medium text-slate-300 uppercase tracking-wider">Kvar att röra sig med</p>
-            <p class="text-4xl font-extrabold mt-1 tracking-tight" id="remainingAmount">0 kr</p>
-          </div>
-          <span class="px-2.5 py-1 rounded-lg bg-white/10 text-xs font-medium text-slate-200" id="budgetBadge">Av 0 kr</span>
+      <!-- Hero-kort: Kvar att röra sig med -->
+      <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white rounded-3xl p-5 shadow-lg relative overflow-hidden">
+        <div class="absolute -right-8 -top-8 w-36 h-36 bg-emerald-500/15 rounded-full blur-2xl pointer-events-none"></div>
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Kvar att röra sig med</span>
+          <span id="remainingPercentBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">100% kvar</span>
         </div>
 
-        <!-- Progress bar -->
-        <div class="w-full bg-white/15 h-2.5 rounded-full mt-4 overflow-hidden">
-          <div id="spendingBar" class="bg-emerald-400 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+        <div id="heroRemainingAmount" class="text-4xl font-extrabold tracking-tight my-1 text-white">
+          0 kr
+        </div>
+        <p id="heroSubtext" class="text-xs text-slate-400 mb-4">
+          Av 0 kr i rörlig pott efter fasta utgifter & sparande
+        </p>
+
+        <!-- Förloppsindikator -->
+        <div class="w-full h-3 bg-slate-700/80 rounded-full overflow-hidden mb-4">
+          <div id="heroProgressBar" class="h-full bg-gradient-to-r from-emerald-400 to-teal-300 rounded-full transition-all duration-300" style="width: 100%"></div>
         </div>
 
-        <div class="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-white/10 text-xs">
+        <!-- Snabbsummering i 3 kolumner -->
+        <div class="grid grid-cols-3 gap-2 pt-3 border-t border-slate-700/80 text-center">
           <div>
-            <p class="text-slate-400">Inkomst</p>
-            <p class="font-semibold text-sm mt-0.5" id="summaryIncome">0 kr</p>
+            <div class="text-[11px] text-slate-400">Total inkomst</div>
+            <div id="heroTotalIncome" class="text-sm font-bold text-white mt-0.5">0 kr</div>
+          </div>
+          <div class="border-x border-slate-700/80">
+            <div class="text-[11px] text-slate-400">Fasta + Spar</div>
+            <div id="heroFixedAndSavings" class="text-sm font-bold text-slate-200 mt-0.5">0 kr</div>
           </div>
           <div>
-            <p class="text-slate-400">Fasta + Buffert</p>
-            <p class="font-semibold text-sm mt-0.5" id="summaryFixedAndBuffer">0 kr</p>
-          </div>
-          <div class="text-right">
-            <p class="text-slate-400">Handlat för</p>
-            <p class="font-semibold text-sm text-rose-300 mt-0.5" id="summarySpent">0 kr</p>
+            <div class="text-[11px] text-slate-400">Handlat för</div>
+            <div id="heroSpentAmount" class="text-sm font-bold text-rose-300 mt-0.5">0 kr</div>
           </div>
         </div>
       </div>
 
-      <!-- Lägg till nytt köp -->
-      <div class="ios-card p-4">
-        <h2 class="text-base font-bold text-gray-900 mb-3">Lägg till köp / utgift</h2>
-        <form onsubmit="addExpense(event)" class="space-y-3">
-          <div class="grid grid-cols-3 gap-2">
-            <input type="text" id="expTitle" placeholder="Vad? (t.ex. ICA)" required
-              class="col-span-2 bg-gray-100 rounded-xl px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500" />
-            <input type="number" id="expAmount" placeholder="Belopp kr" inputmode="decimal" required
-              class="bg-gray-100 rounded-xl px-3 py-2.5 text-sm font-bold text-right focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      <!-- Snabbknapp för att logga köp -->
+      <button onclick="switchTab('purchases', true)" class="w-full py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] transition text-white font-bold rounded-2xl shadow-sm flex items-center justify-center gap-2 text-sm">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
+        Skriv upp ett nytt köp
+      </button>
+
+      <!-- Uppdelning i 4 översiktskort -->
+      <div class="grid grid-cols-2 gap-3">
+        <div onclick="switchTab('budget')" class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-xs active:scale-[0.98] transition cursor-pointer">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-semibold text-slate-500">Inkomst totalt</span>
+            <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm">💰</span>
           </div>
+          <div id="cardTotalIncome" class="text-lg font-extrabold text-slate-900">0 kr</div>
+          <div id="cardIncomeSplit" class="text-[11px] text-slate-500 mt-1 truncate">Victor 0 · Sara 0</div>
+        </div>
 
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex bg-gray-100 p-1 rounded-xl flex-1">
-              <button type="button" onclick="selectBuyer('Victor')" id="btn-Victor"
-                class="flex-1 py-1.5 text-xs font-bold rounded-lg bg-white text-gray-900 shadow-sm transition">Victor</button>
-              <button type="button" onclick="selectBuyer('Sara')" id="btn-Sara"
-                class="flex-1 py-1.5 text-xs font-bold rounded-lg text-gray-500 transition">Sara</button>
-            </div>
-
-            <select id="expCat" class="bg-gray-100 rounded-xl px-3 py-2 text-xs font-semibold text-gray-700 focus:outline-none">
-              <option value="🛒 Mat & Hushåll">🛒 Mat & Hushåll</option>
-              <option value="🍽️ Restaurang & Fika">🍽️ Restaurang & Fika</option>
-              <option value="🛍️ Shopping & Övrigt">🛍️ Shopping & Övrigt</option>
-              <option value="🚗 Bil & Resor">🚗 Bil & Resor</option>
-              <option value="🐾 Katter (extra)">🐾 Katter (extra)</option>
-            </select>
+        <div onclick="switchTab('budget')" class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-xs active:scale-[0.98] transition cursor-pointer">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-semibold text-slate-500">Fasta utgifter</span>
+            <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-sm">🏠</span>
           </div>
+          <div id="cardFixedTotal" class="text-lg font-extrabold text-slate-900">0 kr</div>
+          <div id="cardFixedCount" class="text-[11px] text-slate-500 mt-1">0 poster</div>
+        </div>
 
-          <button type="submit"
-            class="w-full bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold py-3 rounded-xl text-sm shadow-sm transition">
-            + Lägg till köp
-          </button>
-        </form>
+        <div onclick="switchTab('savings')" class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-xs active:scale-[0.98] transition cursor-pointer">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-semibold text-slate-500">Månadssparande</span>
+            <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-sm">🏦</span>
+          </div>
+          <div id="cardSavingsMonthly" class="text-lg font-extrabold text-slate-900">0 kr</div>
+          <div id="cardSavingsTotal" class="text-[11px] text-slate-500 mt-1">Totalt sparat: 0 kr</div>
+        </div>
+
+        <div onclick="switchTab('purchases')" class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-xs active:scale-[0.98] transition cursor-pointer">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-semibold text-slate-500">Rörliga köp</span>
+            <span class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center text-sm">🛍️</span>
+          </div>
+          <div id="cardPurchasesTotal" class="text-lg font-extrabold text-slate-900">0 kr</div>
+          <div id="cardPurchasesCount" class="text-[11px] text-slate-500 mt-1">0 köp registrerade</div>
+        </div>
       </div>
 
-      <!-- Senaste köp -->
-      <div class="ios-card p-4">
-        <div class="flex justify-between items-center mb-3">
-          <h2 class="text-base font-bold text-gray-900">Senaste köp</h2>
-          <button onclick="clearExpenses()" class="text-xs font-semibold text-rose-500">Nollställ månad</button>
+      <!-- Fördelning per kategori -->
+      <div class="bg-white rounded-2xl border border-slate-200/70 p-4 shadow-xs">
+        <h2 class="text-sm font-bold text-slate-900 mb-3">Utgifter per kategori</h2>
+        <div id="categoryBreakdownList" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Senaste köpen -->
+      <div class="bg-white rounded-2xl border border-slate-200/70 p-4 shadow-xs">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold text-slate-900">Senaste köpen</h2>
+          <button onclick="switchTab('purchases')" class="text-xs font-semibold text-emerald-600 hover:text-emerald-700">Visa alla →</button>
         </div>
-        <div id="expenseList" class="divide-y divide-gray-100">
-          <p class="text-sm text-gray-400 text-center py-6">Inga köp registrerade ännu.</p>
-        </div>
+        <div id="recentPurchasesList" class="divide-y divide-slate-100"></div>
       </div>
 
     </section>
 
-    <!-- VY 2: BUDGET (INKOMST, FASTA UTGIFTER, BUFFERT) -->
-    <section id="view-budget" class="space-y-4 hidden">
+    <!-- ==================== FLIK 2: LÖN & FASTA UTGIFTER ==================== -->
+    <section id="tab-budget" class="tab-view hidden space-y-4">
 
-      <!-- Inkomster -->
-      <div class="ios-card p-4 space-y-3">
-        <div class="flex justify-between items-center">
-          <h2 class="text-base font-bold text-gray-900">💰 Inkomster (efter skatt)</h2>
-          <span class="text-sm font-extrabold text-emerald-600" id="totalIncomeDisplay">0 kr</span>
+      <!-- Kopiera från förra månaden -->
+      <div class="bg-indigo-50/80 border border-indigo-100 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+        <div class="text-xs text-indigo-950">
+          <span class="font-bold block">Ny månad?</span>
+          <span class="text-indigo-700">Hämta löner, fasta utgifter & månadsspar från förra månaden.</span>
+        </div>
+        <button onclick="copyFromPreviousMonth()" class="shrink-0 px-3 py-2 bg-indigo-600 hover:bg-indigo-700 active:scale-95 transition text-white text-xs font-bold rounded-xl shadow-xs">
+          Kopiera hit
+        </button>
+      </div>
+
+      <!-- 1. LÖNER / INKOMSTER -->
+      <div class="bg-white rounded-2xl border border-slate-200/70 p-4 shadow-xs space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <span>💰</span> Löner & Inkomster
+            </h2>
+            <p class="text-[11px] text-slate-500">Fyll i nettolön eller övriga inkomster för månaden</p>
+          </div>
+          <span id="budgetIncomeBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700">0 kr</span>
         </div>
 
-        <div class="space-y-2.5">
-          <div class="flex items-center justify-between bg-gray-50 p-3 rounded-xl">
-            <span class="text-sm font-semibold text-gray-700">Victor</span>
-            <div class="flex items-center gap-1">
-              <input type="number" id="incomeVictor" inputmode="decimal" oninput="saveBudgetInputs()"
-                class="w-28 text-right bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-              <span class="text-xs font-semibold text-gray-400">kr</span>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+            <label for="incomeVictor" class="block text-xs font-bold text-slate-600 mb-1">Victor (Lön)</label>
+            <div class="relative">
+              <input id="incomeVictor" type="number" inputmode="numeric" placeholder="0" onchange="updateIncome('victor', this.value)" class="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 pr-8 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <span class="absolute right-2.5 top-2.5 text-xs font-semibold text-slate-400">kr</span>
             </div>
           </div>
 
-          <div class="flex items-center justify-between bg-gray-50 p-3 rounded-xl">
-            <span class="text-sm font-semibold text-gray-700">Sara</span>
-            <div class="flex items-center gap-1">
-              <input type="number" id="incomeSara" inputmode="decimal" oninput="saveBudgetInputs()"
-                class="w-28 text-right bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-              <span class="text-xs font-semibold text-gray-400">kr</span>
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+            <label for="incomeSara" class="block text-xs font-bold text-slate-600 mb-1">Sara (Lön)</label>
+            <div class="relative">
+              <input id="incomeSara" type="number" inputmode="numeric" placeholder="0" onchange="updateIncome('sara', this.value)" class="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 pr-8 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <span class="absolute right-2.5 top-2.5 text-xs font-semibold text-slate-400">kr</span>
             </div>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+          <label for="incomeExtra" class="block text-xs font-bold text-slate-600 mb-1">Övrigt (Barnbidrag / Bonus / Återbäring)</label>
+          <div class="relative">
+            <input id="incomeExtra" type="number" inputmode="numeric" placeholder="0" onchange="updateIncome('extra', this.value)" class="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 pr-8 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <span class="absolute right-2.5 top-2.5 text-xs font-semibold text-slate-400">kr</span>
           </div>
         </div>
       </div>
 
-      <!-- Stadiga utgifter -->
-      <div class="ios-card p-4 space-y-3">
-        <div class="flex justify-between items-center">
-          <h2 class="text-base font-bold text-gray-900">🏠 Stadiga utgifter</h2>
-          <span class="text-sm font-extrabold text-gray-900" id="totalFixedDisplay">0 kr</span>
+      <!-- 2. FASTA UTGIFTER -->
+      <div class="bg-white rounded-2xl border border-slate-200/70 p-4 shadow-xs space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <span>🏠</span> Fasta utgifter
+            </h2>
+            <p class="text-[11px] text-slate-500">Tryck direkt på ett belopp eller namn för att ändra</p>
+          </div>
+          <span id="budgetFixedBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700">0 kr</span>
         </div>
 
-        <div id="fixedList" class="space-y-2"></div>
+        <div id="fixedExpensesList" class="space-y-2"></div>
 
-        <!-- Lägg till ny stadig utgift -->
-        <form onsubmit="addFixedCost(event)" class="flex gap-2 pt-2 border-t border-gray-100">
-          <input type="text" id="newFixedName" placeholder="Ny utgift (t.ex. El)" required
-            class="flex-1 bg-gray-100 rounded-xl px-3 py-2 text-xs font-medium focus:outline-none" />
-          <input type="number" id="newFixedAmount" placeholder="kr" inputmode="decimal" required
-            class="w-24 bg-gray-100 rounded-xl px-3 py-2 text-xs font-bold text-right focus:outline-none" />
-          <button type="submit" class="bg-gray-900 text-white px-3.5 py-2 rounded-xl text-xs font-bold">+</button>
+        <!-- Lägg till ny fast utgift -->
+        <form onsubmit="addFixedExpense(event)" class="pt-2 border-t border-slate-100 flex gap-2">
+          <input id="newFixedName" type="text" placeholder="Ny fast utgift (t.ex. Bredband, El...)" required class="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input id="newFixedAmount" type="number" inputmode="numeric" placeholder="Belopp" required class="w-24 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <button type="submit" class="px-3.5 py-2.5 bg-slate-900 hover:bg-slate-800 active:scale-95 transition text-white font-bold rounded-xl text-sm shrink-0">
+            +
+          </button>
         </form>
       </div>
 
-      <!-- Buffert -->
-      <div class="ios-card p-4 space-y-3">
-        <div class="flex justify-between items-center">
+      <!-- Summering -->
+      <div class="bg-slate-900 text-white rounded-2xl p-4 flex items-center justify-between">
+        <div>
+          <span class="text-xs font-semibold text-slate-300 block">Kvar efter fasta & sparande:</span>
+          <span class="text-[11px] text-slate-400">Detta är er pott för rörliga utgifter</span>
+        </div>
+        <span id="budgetDisposableResult" class="text-lg font-extrabold text-emerald-400">0 kr</span>
+      </div>
+
+    </section>
+
+    <!-- ==================== FLIK 3: SPARANDE ==================== -->
+    <section id="tab-savings" class="tab-view hidden space-y-4">
+
+      <!-- Översiktskort sparande -->
+      <div class="bg-gradient-to-br from-amber-500 to-orange-600 text-white rounded-3xl p-5 shadow-md">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-100">Totalt sparat kapital</span>
+          <span id="savingsMonthlyPill" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-white/20 text-white">+0 kr / mån</span>
+        </div>
+        <div id="totalSavedCapitalDisplay" class="text-3xl font-extrabold tracking-tight my-1">0 kr</div>
+        <div class="grid grid-cols-3 gap-2 pt-3 mt-3 border-t border-white/20 text-xs">
           <div>
-            <h2 class="text-base font-bold text-gray-900">🛡️ Buffertsparande</h2>
-            <p class="text-xs text-gray-400">Läggs undan innan fickpeng räknas ut</p>
+            <span class="text-amber-100 block text-[11px]">Gemensamt</span>
+            <span id="savedSharedSummary" class="font-extrabold text-sm">0 kr</span>
           </div>
-          <span class="text-sm font-extrabold text-blue-600" id="bufferDisplay">0 kr</span>
+          <div class="border-x border-white/20 px-2">
+            <span class="text-amber-100 block text-[11px]">Victor</span>
+            <span id="savedVictorSummary" class="font-extrabold text-sm">0 kr</span>
+          </div>
+          <div class="text-right">
+            <span class="text-amber-100 block text-[11px]">Sara</span>
+            <span id="savedSaraSummary" class="font-extrabold text-sm">0 kr</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lista över sparmål -->
+      <div class="bg-white rounded-2xl border border-slate-200/70 p-4 shadow-xs space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">Era sparmål & konton</h2>
+            <p class="text-[11px] text-slate-500">Månadsspar dras från potten. Tryck på "+ Sätt in" när ni fört över!</p>
+          </div>
         </div>
 
-        <div class="flex items-center justify-between bg-blue-50/70 p-3 rounded-xl">
-          <span class="text-sm font-semibold text-blue-900">Månadens buffert</span>
-          <div class="flex items-center gap-1">
-            <input type="number" id="bufferAmount" inputmode="decimal" oninput="saveBudgetInputs()"
-              class="w-28 text-right bg-white border border-blue-200 rounded-lg px-2.5 py-1.5 text-sm font-bold text-blue-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-            <span class="text-xs font-semibold text-blue-400">kr</span>
+        <div id="savingsGoalsList" class="space-y-3"></div>
+      </div>
+
+      <!-- Skapa nytt sparmål -->
+      <form onsubmit="addSavingsGoal(event)" class="bg-white rounded-2xl border border-slate-200/70 p-4 shadow-xs space-y-3">
+        <h3 class="text-sm font-extrabold text-slate-900">+ Lägg till nytt sparmål</h3>
+        <div class="grid grid-cols-2 gap-2">
+          <input id="newGoalName" type="text" placeholder="Namn (t.ex. Bröllop, Bil)" required class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <select id="newGoalOwner" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 focus:outline-none">
+            <option value="Gemensamt">👥 Gemensamt</option>
+            <option value="Victor">🧑 Victor (Privat)</option>
+            <option value="Sara">👩 Sara (Privat)</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Spar/mån (kr)</label>
+            <input id="newGoalMonthly" type="number" inputmode="numeric" placeholder="1000" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-sm font-bold focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Redan sparat</label>
+            <input id="newGoalSaved" type="number" inputmode="numeric" placeholder="0" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-sm font-bold focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Målbelopp (valfritt)</label>
+            <input id="newGoalTarget" type="number" inputmode="numeric" placeholder="50000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-sm font-bold focus:outline-none" />
           </div>
         </div>
+        <button type="submit" class="w-full py-2.5 bg-amber-500 hover:bg-amber-600 active:scale-[0.99] transition text-white font-bold rounded-xl text-sm shadow-xs">
+          Skapa sparmål
+        </button>
+      </form>
+
+    </section>
+
+    <!-- ==================== FLIK 4: RÖRLIGA KÖP ==================== -->
+    <section id="tab-purchases" class="tab-view hidden space-y-4">
+
+      <!-- Statusfält högst upp -->
+      <div class="bg-slate-900 text-white rounded-2xl px-4 py-3 flex items-center justify-between shadow-xs">
+        <span class="text-xs font-semibold text-slate-300">Kvar att röra sig med:</span>
+        <span id="purchasesTopRemaining" class="text-base font-extrabold text-emerald-400">0 kr</span>
+      </div>
+
+      <!-- Formulär: Lägg till köp -->
+      <form onsubmit="addPurchase(event)" class="bg-white rounded-2xl border border-slate-200/70 p-4 shadow-xs space-y-3">
+        <h2 class="text-base font-extrabold text-slate-900">Nytt rörligt köp</h2>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="col-span-2">
+            <label for="purchaseTitle" class="block text-[11px] font-bold text-slate-500 mb-1">Vad köpte ni?</label>
+            <input id="purchaseTitle" type="text" placeholder="T.ex. ICA, Middag, Kläder..." required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label for="purchaseAmount" class="block text-[11px] font-bold text-slate-500 mb-1">Summa (kr)</label>
+            <input id="purchaseAmount" type="number" inputmode="decimal" step="any" placeholder="0" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+
+        <!-- Vem handlade? -->
+        <div>
+          <span class="block text-[11px] font-bold text-slate-500 mb-1">Vem betalade?</span>
+          <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl" id="buyerSelector">
+            <button type="button" data-buyer="Victor" onclick="selectBuyer('Victor')" class="buyer-btn py-2 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-xs transition">Victor</button>
+            <button type="button" data-buyer="Sara" onclick="selectBuyer('Sara')" class="buyer-btn py-2 rounded-lg text-xs font-bold text-slate-500 transition">Sara</button>
+            <button type="button" data-buyer="Gemensamt" onclick="selectBuyer('Gemensamt')" class="buyer-btn py-2 rounded-lg text-xs font-bold text-slate-500 transition">Gemensamt</button>
+          </div>
+        </div>
+
+        <!-- Kategori-taggar (många val + lägg till egen) -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-bold text-slate-500">Kategori</span>
+            <button type="button" onclick="promptNewCategory()" class="text-[11px] font-bold text-emerald-600 hover:text-emerald-700">+ Egen kategori</button>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="categorySelector"></div>
+        </div>
+
+        <button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] transition text-white font-bold rounded-xl shadow-xs text-sm">
+          + Lägg till köp
+        </button>
+      </form>
+
+      <!-- Fördelning Victor vs Sara -->
+      <div class="bg-white rounded-2xl border border-slate-200/70 p-3.5 shadow-xs flex items-center justify-between text-xs">
+        <div>
+          <span class="text-slate-500 block">Victor</span>
+          <span id="splitVictor" class="font-extrabold text-slate-900 text-sm">0 kr</span>
+        </div>
+        <div class="text-center">
+          <span class="text-slate-500 block">Gemensamt</span>
+          <span id="splitShared" class="font-extrabold text-slate-900 text-sm">0 kr</span>
+        </div>
+        <div class="text-right">
+          <span class="text-slate-500 block">Sara</span>
+          <span id="splitSara" class="font-extrabold text-slate-900 text-sm">0 kr</span>
+        </div>
+      </div>
+
+      <!-- Lista på alla rörliga köp (med redigering) -->
+      <div class="bg-white rounded-2xl border border-slate-200/70 p-4 shadow-xs space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-extrabold text-slate-900">Alla rörliga utgifter</h3>
+          <span id="purchasesListCount" class="text-xs font-semibold text-slate-400">0 st</span>
+        </div>
+        <div id="allPurchasesList" class="divide-y divide-slate-100"></div>
       </div>
 
     </section>
 
   </main>
 
-  <!-- Bottenmeny (iOS Tab Bar) -->
-  <nav class="tab-bar fixed bottom-0 left-0 right-0 border-t border-gray-200/80 z-30">
-    <div class="max-w-lg mx-auto grid grid-cols-2 h-16">
-      <button onclick="switchTab('overview')" id="tab-overview" class="flex flex-col items-center justify-center text-blue-600">
-        <span class="text-xl">💳</span>
-        <span class="text-[11px] font-bold mt-0.5">Köp & Saldo</span>
+  <!-- BOTTENMENY (4 FLIKAR) -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200/80 bottom-nav">
+    <div class="max-w-lg mx-auto grid grid-cols-4 pt-2 px-1">
+      <button onclick="switchTab('overview')" id="nav-overview" class="nav-btn flex flex-col items-center gap-1 py-1 text-emerald-600 font-bold">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+        <span class="text-[10px]">Översikt</span>
       </button>
-      <button onclick="switchTab('budget')" id="tab-budget" class="flex flex-col items-center justify-center text-gray-400">
-        <span class="text-xl">📊</span>
-        <span class="text-[11px] font-bold mt-0.5">Inkomst & Fasta</span>
+
+      <button onclick="switchTab('budget')" id="nav-budget" class="nav-btn flex flex-col items-center gap-1 py-1 text-slate-400 font-medium">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
+        <span class="text-[10px]">Lön & Fasta</span>
+      </button>
+
+      <button onclick="switchTab('savings')" id="nav-savings" class="nav-btn flex flex-col items-center gap-1 py-1 text-slate-400 font-medium">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+        <span class="text-[10px]">Sparande</span>
+      </button>
+
+      <button onclick="switchTab('purchases')" id="nav-purchases" class="nav-btn flex flex-col items-center gap-1 py-1 text-slate-400 font-medium">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" /></svg>
+        <span class="text-[10px]">Köp</span>
       </button>
     </div>
   </nav>
 
-  <!-- Modal för Supabase Molnsynk -->
-  <div id="syncModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4 backdrop-blur-sm">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl">
-      <div class="flex justify-between items-center">
-        <h3 class="text-lg font-bold">Synka med Supabase</h3>
-        <button onclick="closeSyncModal()" class="text-gray-400 text-xl font-bold px-2">&times;</button>
+  <!-- MODAL: REDIGERA RÖRLIGT KÖP -->
+  <div id="editPurchaseModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-end sm:items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">Redigera köp</h3>
+        <button onclick="closeEditPurchaseModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center font-bold">✕</button>
       </div>
-      <p class="text-xs text-gray-600 leading-relaxed">
-        Klistra in er <b>Project URL</b> och <b>anon public key</b> från Supabase (Project Settings → API) så synkas era telefoner direkt.
-      </p>
-      <div class="space-y-2">
-        <input type="text" id="sbUrlInput" placeholder="Project URL (https://xxxx.supabase.co)"
-          class="w-full bg-gray-100 rounded-xl p-3 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-blue-500" />
-        <input type="text" id="sbKeyInput" placeholder="anon public key (eyJhbGci...)"
-          class="w-full bg-gray-100 rounded-xl p-3 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      <input type="hidden" id="editPurchaseId" />
+      <div class="grid grid-cols-3 gap-2">
+        <div class="col-span-2">
+          <label class="block text-[11px] font-bold text-slate-500 mb-1">Vad?</label>
+          <input id="editPurchaseTitle" type="text" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-500 mb-1">Belopp (kr)</label>
+          <input id="editPurchaseAmount" type="number" inputmode="decimal" step="any" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-extrabold" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold text-slate-500 mb-1">Vem betalade?</label>
+        <select id="editPurchaseBuyer" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold">
+          <option value="Victor">Victor</option>
+          <option value="Sara">Sara</option>
+          <option value="Gemensamt">Gemensamt</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold text-slate-500 mb-1">Kategori</label>
+        <select id="editPurchaseCategory" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold"></select>
       </div>
       <div class="flex gap-2 pt-1">
-        <button onclick="saveSupabaseConfig()" class="flex-1 bg-emerald-600 text-white font-bold py-2.5 rounded-xl text-xs">
+        <button type="button" onclick="deleteEditingPurchase()" class="px-4 py-2.5 bg-rose-50 text-rose-600 font-bold rounded-xl text-sm">Ta bort</button>
+        <button type="button" onclick="saveEditedPurchase()" class="flex-1 py-2.5 bg-emerald-600 text-white font-bold rounded-xl text-sm">Spara ändringar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SUPABASE MOLNSYNK -->
+  <div id="settingsModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-end sm:items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">Molnsynk (Supabase)</h3>
+        <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-500 leading-relaxed">
+        Anslut till ert Supabase-projekt så uppdateras alla siffror i realtid mellan Victor & Saras telefoner.
+      </p>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Projekt URL</label>
+          <input id="sbUrlInput" type="url" placeholder="https://xxxx.supabase.co" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-mono" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Anon public key</label>
+          <input id="sbKeyInput" type="text" placeholder="sb_publishable_..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-mono" />
+        </div>
+      </div>
+      <p id="sbErrorMsg" class="text-xs text-rose-600 font-semibold hidden"></p>
+      <div class="flex gap-2">
+        <button onclick="saveSupabaseConfig()" class="flex-1 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm">
           Spara & Anslut molnsynk
-        </button>
-        <button onclick="disconnectSupabase()" class="px-3 py-2.5 bg-gray-100 text-gray-600 font-semibold rounded-xl text-xs">
-          Rensa
         </button>
       </div>
     </div>
   </div>
 
   <script>
-    const DEFAULT_STATE = {
-      incomeVictor: 28000,
-      incomeSara: 28000,
-      buffer: 5000,
-      fixedCosts: [
-        { id: 'f1', name: 'Hyra', amount: 11000 },
-        { id: 'f2', name: 'Matpeng', amount: 5000 },
-        { id: 'f3', name: 'Streamingtjänster', amount: 450 },
-        { id: 'f4', name: 'CSN', amount: 1600 },
-        { id: 'f5', name: 'Försäkring', amount: 500 },
-        { id: 'f6', name: 'Katter', amount: 800 }
-      ],
-      expenses: []
-    };
+    // ==================== STANDARDDATA ====================
+    const DEFAULT_CATEGORIES = [
+      "🛒 Mat & Hushåll",
+      "🍽️ Restaurang & Fika",
+      "👕 Shopping & Kläder",
+      "🏡 Hem & Inredning",
+      "🚗 Bil & Resor",
+      "🎬 Nöje & Streaming",
+      "💊 Hälsa & Apotek",
+      "🐾 Katter / Husdjur",
+      "🧸 Barn",
+      "✨ Övrigt"
+    ];
 
-    let state = JSON.parse(localStorage.getItem('vs_ekonomi_v1')) || DEFAULT_STATE;
-    let selectedBuyer = 'Victor';
-    let sbClient = null;
+    const DEFAULT_SAVINGS_GOALS = [
+      { id: "sav_pension_v", name: "Pension (Victor)", owner: "Victor", monthly: 1500, saved: 0, target: 0 },
+      { id: "sav_pension_s", name: "Pension (Sara)", owner: "Sara", monthly: 1500, saved: 0, target: 0 },
+      { id: "sav_barn", name: "Barnspar", owner: "Gemensamt", monthly: 1250, saved: 0, target: 0 },
+      { id: "sav_stort", name: "Stort köp", owner: "Gemensamt", monthly: 2000, saved: 0, target: 50000 },
+      { id: "sav_semester", name: "Semestersparande", owner: "Gemensamt", monthly: 2000, saved: 0, target: 30000 },
+      { id: "sav_privat_v", name: "Privat spar (Victor)", owner: "Victor", monthly: 1000, saved: 0, target: 0 },
+      { id: "sav_privat_s", name: "Privat spar (Sara)", owner: "Sara", monthly: 1000, saved: 0, target: 0 }
+    ];
+
+    const DEFAULT_FIXED = [
+      { id: "fix_1", name: "Hyra / Boende", amount: 11000 },
+      { id: "fix_2", name: "El & Bredband", amount: 950 },
+      { id: "fix_3", name: "Försäkringar", amount: 650 },
+      { id: "fix_4", name: "Katter (mat & sand)", amount: 800 }
+    ];
+
+    let currentDate = new Date();
+    let activeTab = "overview";
+    let selectedBuyer = "Gemensamt";
+    let selectedCategory = DEFAULT_CATEGORIES[0];
+    let supabaseClient = null;
     let isRemoteUpdate = false;
 
-    const months = ['Januari','Februari','Mars','April','Maj','Juni','Juli','Augusti','September','Oktober','November','December'];
-    const now = new Date();
-    document.getElementById('currentMonthLabel').textContent = `${months[now.getMonth()]} ${now.getFullYear()}`;
+    let appState = {
+      months: {},
+      savingsGoals: JSON.parse(JSON.stringify(DEFAULT_SAVINGS_GOALS)),
+      customCategories: [...DEFAULT_CATEGORIES]
+    };
+
+    function getMonthKey(date = currentDate) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      return `${y}-${m}`;
+    }
+
+    function ensureMonthData(key) {
+      if (!appState.months[key]) {
+        appState.months[key] = {
+          incomeVictor: 0,
+          incomeSara: 0,
+          incomeExtra: 0,
+          fixedExpenses: JSON.parse(JSON.stringify(DEFAULT_FIXED)),
+          purchases: []
+        };
+      }
+      if (!appState.savingsGoals || !Array.isArray(appState.savingsGoals)) {
+        appState.savingsGoals = JSON.parse(JSON.stringify(DEFAULT_SAVINGS_GOALS));
+      }
+      if (!appState.customCategories || !Array.isArray(appState.customCategories)) {
+        appState.customCategories = [...DEFAULT_CATEGORIES];
+      }
+      return appState.months[key];
+    }
 
     function formatKr(num) {
-      return Math.round(num || 0).toLocaleString('sv-SE') + ' kr';
+      const val = Math.round(Number(num) || 0);
+      return val.toLocaleString("sv-SE") + " kr";
     }
 
-    function switchTab(tab) {
-      document.getElementById('view-overview').classList.toggle('hidden', tab !== 'overview');
-      document.getElementById('view-budget').classList.toggle('hidden', tab !== 'budget');
-      document.getElementById('tab-overview').className = `flex flex-col items-center justify-center ${tab === 'overview' ? 'text-blue-600' : 'text-gray-400'}`;
-      document.getElementById('tab-budget').className = `flex flex-col items-center justify-center ${tab === 'budget' ? 'text-blue-600' : 'text-gray-400'}`;
-    }
-
-    function selectBuyer(name) {
-      selectedBuyer = name;
-      document.getElementById('btn-Victor').className = name === 'Victor'
-        ? 'flex-1 py-1.5 text-xs font-bold rounded-lg bg-white text-gray-900 shadow-sm transition'
-        : 'flex-1 py-1.5 text-xs font-bold rounded-lg text-gray-500 transition';
-      document.getElementById('btn-Sara').className = name === 'Sara'
-        ? 'flex-1 py-1.5 text-xs font-bold rounded-lg bg-white text-gray-900 shadow-sm transition'
-        : 'flex-1 py-1.5 text-xs font-bold rounded-lg text-gray-500 transition';
-    }
-
-    async function persistState() {
-      localStorage.setItem('vs_ekonomi_v1', JSON.stringify(state));
-      render();
-      if (sbClient && !isRemoteUpdate) {
-        const { error } = await sbClient
-          .from('budget_state')
-          .upsert({ id: 'victor_sara', data: state });
-        if (error) console.error('Supabase sync fel:', error);
-      }
-    }
-
-    function saveBudgetInputs() {
-      state.incomeVictor = Number(document.getElementById('incomeVictor').value) || 0;
-      state.incomeSara = Number(document.getElementById('incomeSara').value) || 0;
-      state.buffer = Number(document.getElementById('bufferAmount').value) || 0;
-      persistState();
-    }
-
-    function updateFixedAmount(id, val) {
-      const item = state.fixedCosts.find(f => f.id === id);
-      if (item) {
-        item.amount = Number(val) || 0;
-        persistState();
-      }
-    }
-
-    function addFixedCost(e) {
-      e.preventDefault();
-      const name = document.getElementById('newFixedName').value.trim();
-      const amount = Number(document.getElementById('newFixedAmount').value) || 0;
-      if (!name) return;
-      state.fixedCosts.push({ id: 'f' + Date.now(), name, amount });
-      document.getElementById('newFixedName').value = '';
-      document.getElementById('newFixedAmount').value = '';
-      persistState();
-    }
-
-    function deleteFixedCost(id) {
-      state.fixedCosts = state.fixedCosts.filter(f => f.id !== id);
-      persistState();
-    }
-
-    function addExpense(e) {
-      e.preventDefault();
-      const title = document.getElementById('expTitle').value.trim();
-      const amount = Number(document.getElementById('expAmount').value) || 0;
-      const category = document.getElementById('expCat').value;
-      if (!title || amount <= 0) return;
-
-      const dateStr = new Date().toLocaleDateString('sv-SE', { day: 'numeric', month: 'short' });
-      state.expenses.unshift({
-        id: 'e' + Date.now(),
-        title,
-        amount,
-        buyer: selectedBuyer,
-        category,
-        date: dateStr
-      });
-
-      document.getElementById('expTitle').value = '';
-      document.getElementById('expAmount').value = '';
-      persistState();
-    }
-
-    function deleteExpense(id) {
-      state.expenses = state.expenses.filter(e => e.id !== id);
-      persistState();
-    }
-
-    function clearExpenses() {
-      if (confirm('Vill ni rensa alla köp och börja på en ny månad?')) {
-        state.expenses = [];
-        persistState();
-      }
-    }
-
-    function render() {
-      const totalIncome = (Number(state.incomeVictor) || 0) + (Number(state.incomeSara) || 0);
-      const totalFixed = state.fixedCosts.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
-      const buffer = Number(state.buffer) || 0;
-      const availableBudget = totalIncome - totalFixed - buffer;
-      const totalSpent = state.expenses.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
-      const remaining = availableBudget - totalSpent;
-
-      document.getElementById('remainingAmount').textContent = formatKr(remaining);
-      document.getElementById('remainingAmount').className = `text-4xl font-extrabold mt-1 tracking-tight ${remaining < 0 ? 'text-rose-400' : 'text-white'}`;
-      document.getElementById('budgetBadge').textContent = `Av ${formatKr(availableBudget)}`;
-      document.getElementById('summaryIncome').textContent = formatKr(totalIncome);
-      document.getElementById('summaryFixedAndBuffer').textContent = formatKr(totalFixed + buffer);
-      document.getElementById('summarySpent').textContent = formatKr(totalSpent);
-
-      const pct = availableBudget > 0 ? Math.min(100, Math.max(0, (totalSpent / availableBudget) * 100)) : 100;
-      const bar = document.getElementById('spendingBar');
-      bar.style.width = pct + '%';
-      bar.className = `h-full rounded-full transition-all duration-300 ${pct > 90 ? 'bg-rose-400' : pct > 70 ? 'bg-amber-400' : 'bg-emerald-400'}`;
-
-      if (document.activeElement.id !== 'incomeVictor') document.getElementById('incomeVictor').value = state.incomeVictor;
-      if (document.activeElement.id !== 'incomeSara') document.getElementById('incomeSara').value = state.incomeSara;
-      if (document.activeElement.id !== 'bufferAmount') document.getElementById('bufferAmount').value = state.buffer;
-
-      document.getElementById('totalIncomeDisplay').textContent = formatKr(totalIncome);
-      document.getElementById('totalFixedDisplay').textContent = formatKr(totalFixed);
-      document.getElementById('bufferDisplay').textContent = formatKr(buffer);
-
-      const fixedList = document.getElementById('fixedList');
-      fixedList.innerHTML = state.fixedCosts.map(item => `
-        <div class="flex items-center justify-between bg-gray-50 px-3 py-2 rounded-xl">
-          <div class="flex items-center gap-2">
-            <button onclick="deleteFixedCost('${item.id}')" class="text-gray-300 hover:text-rose-500 text-xs font-bold">✕</button>
-            <span class="text-sm font-medium text-gray-800">${item.name}</span>
-          </div>
-          <div class="flex items-center gap-1">
-            <input type="number" value="${item.amount}" inputmode="decimal"
-              onchange="updateFixedAmount('${item.id}', this.value)"
-              class="w-24 text-right bg-white border border-gray-200 rounded-lg px-2 py-1 text-sm font-bold focus:outline-none" />
-            <span class="text-xs text-gray-400">kr</span>
-          </div>
-        </div>
-      `).join('');
-
-      const expenseList = document.getElementById('expenseList');
-      if (state.expenses.length === 0) {
-        expenseList.innerHTML = '<p class="text-sm text-gray-400 text-center py-6">Inga köp registrerade ännu.</p>';
-      } else {
-        expenseList.innerHTML = state.expenses.map(exp => `
-          <div class="py-3 flex items-center justify-between">
-            <div>
-              <div class="flex items-center gap-2">
-                <span class="font-bold text-sm text-gray-900">${exp.title}</span>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${exp.buyer === 'Victor' ? 'bg-blue-100 text-blue-700' : 'bg-purple-100 text-purple-700'}">${exp.buyer}</span>
-              </div>
-              <p class="text-xs text-gray-400 mt-0.5">${exp.category} • ${exp.date}</p>
-            </div>
-            <div class="flex items-center gap-3">
-              <span class="font-bold text-sm text-gray-900">-${formatKr(exp.amount)}</span>
-              <button onclick="deleteExpense('${exp.id}')" class="text-gray-300 hover:text-rose-500 text-sm">🗑️</button>
-            </div>
-          </div>
-        `).join('');
-      }
-    }
-
-    function openSyncModal() {
-      const saved = JSON.parse(localStorage.getItem('vs_sb_cfg') || '{}');
-      document.getElementById('sbUrlInput').value = saved.url || '';
-      document.getElementById('sbKeyInput').value = saved.key || '';
-      document.getElementById('syncModal').classList.remove('hidden');
-      document.getElementById('syncModal').classList.add('flex');
-    }
-
-    function closeSyncModal() {
-      document.getElementById('syncModal').classList.add('hidden');
-      document.getElementById('syncModal').classList.remove('flex');
-    }
-
-    function saveSupabaseConfig() {
-      const url = document.getElementById('sbUrlInput').value.trim();
-      const key = document.getElementById('sbKeyInput').value.trim();
-      if (!url.startsWith('http') || key.length < 20) {
-        alert('Kontrollera att du kopierat både Project URL och anon public key korrekt.');
-        return;
-      }
-      const cfg = { url, key };
-      localStorage.setItem('vs_sb_cfg', JSON.stringify(cfg));
-      closeSyncModal();
-      initSupabase(cfg);
-    }
-
-    function disconnectSupabase() {
-      localStorage.removeItem('vs_sb_cfg');
-      location.reload();
-    }
-
-    async function initSupabase(cfg) {
+    // ==================== LAGRING & SUPABASE ====================
+    function loadLocalState() {
       try {
-        sbClient = window.supabase.createClient(cfg.url, cfg.key);
+        const saved = localStorage.getItem("vs_budget_state_v2");
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          appState = { ...appState, ...parsed };
+        }
+      } catch (e) {
+        console.error("Kunde inte läsa lokal lagring", e);
+      }
+    }
 
-        const { data: row, error } = await sbClient
-          .from('budget_state')
-          .select('data')
-          .eq('id', 'victor_sara')
+    async function saveState() {
+      localStorage.setItem("vs_budget_state_v2", JSON.stringify(appState));
+      renderAll();
+
+      if (supabaseClient && !isRemoteUpdate) {
+        try {
+          await supabaseClient
+            .from("budget_state")
+            .upsert({ id: "shared", data: appState, updated_at: new Date().toISOString() });
+        } catch (err) {
+          console.error("Molnsynk-sparning misslyckades:", err);
+        }
+      }
+    }
+
+    async function initSupabase(url, key, showErrors = false) {
+      const dot = document.getElementById("syncDot");
+      const text = document.getElementById("syncText");
+      const errBox = document.getElementById("sbErrorMsg");
+      if (errBox) errBox.classList.add("hidden");
+
+      try {
+        const client = window.supabase.createClient(url.trim(), key.trim());
+        const { data, error } = await client
+          .from("budget_state")
+          .select("*")
+          .eq("id", "shared")
           .maybeSingle();
 
-        if (error) {
-          alert('Kunde inte ansluta till tabellen budget_state. Kontrollera att du körde SQL-kommandot i Supabase.');
-          return;
-        }
+        if (error) throw error;
 
-        if (row && row.data) {
+        supabaseClient = client;
+        localStorage.setItem("vs_sb_url", url.trim());
+        localStorage.setItem("vs_sb_key", key.trim());
+
+        dot.className = "w-2 h-2 rounded-full bg-emerald-500 animate-pulse";
+        text.textContent = "Molnsynk aktiv";
+
+        if (data && data.data) {
           isRemoteUpdate = true;
-          state = { ...DEFAULT_STATE, ...row.data };
-          localStorage.setItem('vs_ekonomi_v1', JSON.stringify(state));
-          render();
+          appState = { ...appState, ...data.data };
+          localStorage.setItem("vs_budget_state_v2", JSON.stringify(appState));
+          renderAll();
           isRemoteUpdate = false;
         } else {
-          await sbClient.from('budget_state').upsert({ id: 'victor_sara', data: state });
+          await saveState();
         }
 
-        const badge = document.getElementById('syncBadge');
-        badge.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 active:scale-95 transition';
-        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Molnsynk aktiv';
-
-        sbClient
-          .channel('budget_changes')
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'budget_state', filter: 'id=eq.victor_sara' }, (payload) => {
+        // Realtidsprenumeration
+        client
+          .channel("budget_state_changes")
+          .on("postgres_changes", { event: "*", schema: "public", table: "budget_state", filter: "id=eq.shared" }, (payload) => {
             if (payload.new && payload.new.data) {
               isRemoteUpdate = true;
-              state = { ...DEFAULT_STATE, ...payload.new.data };
-              localStorage.setItem('vs_ekonomi_v1', JSON.stringify(state));
-              render();
+              appState = { ...appState, ...payload.new.data };
+              localStorage.setItem("vs_budget_state_v2", JSON.stringify(appState));
+              renderAll();
               isRemoteUpdate = false;
             }
           })
           .subscribe();
+
+        return true;
       } catch (err) {
-        console.error(err);
+        dot.className = "w-2 h-2 rounded-full bg-amber-500";
+        text.textContent = "Lokal lagring";
+        if (showErrors && errBox) {
+          errBox.textContent = "Kunde inte ansluta till tabellen budget_state. Kontrollera URL och nyckel.";
+          errBox.classList.remove("hidden");
+        }
+        return false;
       }
     }
 
-    render();
-    const savedCfg = localStorage.getItem('vs_sb_cfg');
-    if (savedCfg) initSupabase(JSON.parse(savedCfg));
+    // ==================== NAVIGATION & MÅNAD ====================
+    function switchTab(tab, focusInput = false) {
+      activeTab = tab;
+      ["overview", "budget", "savings", "purchases"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
+        const btn = document.getElementById(`nav-${t}`);
+        if (t === tab) {
+          btn.classList.remove("text-slate-400", "font-medium");
+          btn.classList.add("text-emerald-600", "font-bold");
+        } else {
+          btn.classList.add("text-slate-400", "font-medium");
+          btn.classList.remove("text-emerald-600", "font-bold");
+        }
+      });
+      if (focusInput && tab === "purchases") {
+        setTimeout(() => document.getElementById("purchaseTitle").focus(), 100);
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function changeMonth(delta) {
+      currentDate = new Date(currentDate.getFullYear(), currentDate.getMonth() + delta, 1);
+      renderAll();
+    }
+
+    function copyFromPreviousMonth() {
+      const prevDate = new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1);
+      const prevKey = getMonthKey(prevDate);
+      const currKey = getMonthKey(currentDate);
+
+      if (!appState.months[prevKey]) {
+        alert("Det finns ingen sparad data för föregående månad att kopiera.");
+        return;
+      }
+      const prev = appState.months[prevKey];
+      const curr = ensureMonthData(currKey);
+      curr.incomeVictor = prev.incomeVictor || 0;
+      curr.incomeSara = prev.incomeSara || 0;
+      curr.incomeExtra = prev.incomeExtra || 0;
+      curr.fixedExpenses = JSON.parse(JSON.stringify(prev.fixedExpenses || []));
+      saveState();
+    }
+
+    // ==================== LÖN & FASTA UTGIFTER ====================
+    function updateIncome(who, value) {
+      const curr = ensureMonthData(getMonthKey());
+      const num = Number(value) || 0;
+      if (who === "victor") curr.incomeVictor = num;
+      if (who === "sara") curr.incomeSara = num;
+      if (who === "extra") curr.incomeExtra = num;
+      saveState();
+    }
+
+    function addFixedExpense(e) {
+      e.preventDefault();
+      const nameEl = document.getElementById("newFixedName");
+      const amountEl = document.getElementById("newFixedAmount");
+      const curr = ensureMonthData(getMonthKey());
+
+      curr.fixedExpenses.push({
+        id: "fix_" + Date.now(),
+        name: nameEl.value.trim(),
+        amount: Number(amountEl.value) || 0
+      });
+      nameEl.value = "";
+      amountEl.value = "";
+      saveState();
+    }
+
+    function updateFixedExpense(id, field, value) {
+      const curr = ensureMonthData(getMonthKey());
+      const item = curr.fixedExpenses.find(f => f.id === id);
+      if (!item) return;
+      if (field === "name") item.name = value.trim() || "Utgift";
+      if (field === "amount") item.amount = Number(value) || 0;
+      saveState();
+    }
+
+    function deleteFixedExpense(id) {
+      const curr = ensureMonthData(getMonthKey());
+      curr.fixedExpenses = curr.fixedExpenses.filter(f => f.id !== id);
+      saveState();
+    }
+
+    // ==================== SPARANDE ====================
+    function addSavingsGoal(e) {
+      e.preventDefault();
+      const name = document.getElementById("newGoalName").value.trim();
+      const owner = document.getElementById("newGoalOwner").value;
+      const monthly = Number(document.getElementById("newGoalMonthly").value) || 0;
+      const saved = Number(document.getElementById("newGoalSaved").value) || 0;
+      const target = Number(document.getElementById("newGoalTarget").value) || 0;
+
+      appState.savingsGoals.push({
+        id: "sav_" + Date.now(),
+        name,
+        owner,
+        monthly,
+        saved,
+        target
+      });
+
+      document.getElementById("newGoalName").value = "";
+      document.getElementById("newGoalMonthly").value = "";
+      document.getElementById("newGoalSaved").value = "";
+      document.getElementById("newGoalTarget").value = "";
+      saveState();
+    }
+
+    function updateSavingsGoal(id, field, value) {
+      const goal = appState.savingsGoals.find(g => g.id === id);
+      if (!goal) return;
+      if (field === "monthly") goal.monthly = Number(value) || 0;
+      if (field === "saved") goal.saved = Number(value) || 0;
+      if (field === "owner") goal.owner = value;
+      saveState();
+    }
+
+    function depositMonthlyToGoal(id) {
+      const goal = appState.savingsGoals.find(g => g.id === id);
+      if (!goal) return;
+      goal.saved = (Number(goal.saved) || 0) + (Number(goal.monthly) || 0);
+      saveState();
+    }
+
+    function deleteSavingsGoal(id) {
+      if (!confirm("Vill ni ta bort detta sparmål?")) return;
+      appState.savingsGoals = appState.savingsGoals.filter(g => g.id !== id);
+      saveState();
+    }
+
+    // ==================== RÖRLIGA KÖP & REDIGERING ====================
+    function selectBuyer(buyer) {
+      selectedBuyer = buyer;
+      document.querySelectorAll(".buyer-btn").forEach(btn => {
+        const active = btn.dataset.buyer === buyer;
+        btn.className = active
+          ? "buyer-btn py-2 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-xs transition"
+          : "buyer-btn py-2 rounded-lg text-xs font-bold text-slate-500 transition";
+      });
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      renderCategoryButtons();
+    }
+
+    function promptNewCategory() {
+      const name = prompt("Skriv namn på ny kategori (gärna med en emoji först, t.ex. '☕ Kaffe'):");
+      if (!name || !name.trim()) return;
+      const clean = name.trim();
+      if (!appState.customCategories.includes(clean)) {
+        appState.customCategories.push(clean);
+      }
+      selectedCategory = clean;
+      saveState();
+    }
+
+    function addPurchase(e) {
+      e.preventDefault();
+      const titleEl = document.getElementById("purchaseTitle");
+      const amountEl = document.getElementById("purchaseAmount");
+      const curr = ensureMonthData(getMonthKey());
+
+      curr.purchases.unshift({
+        id: "pur_" + Date.now(),
+        title: titleEl.value.trim(),
+        amount: Number(amountEl.value) || 0,
+        buyer: selectedBuyer,
+        category: selectedCategory,
+        date: new Date().toLocaleDateString("sv-SE", { day: "numeric", month: "short" })
+      });
+
+      titleEl.value = "";
+      amountEl.value = "";
+      saveState();
+    }
+
+    function openEditPurchaseModal(id) {
+      const curr = ensureMonthData(getMonthKey());
+      const item = curr.purchases.find(p => p.id === id);
+      if (!item) return;
+
+      document.getElementById("editPurchaseId").value = item.id;
+      document.getElementById("editPurchaseTitle").value = item.title;
+      document.getElementById("editPurchaseAmount").value = item.amount;
+      document.getElementById("editPurchaseBuyer").value = item.buyer;
+
+      const catSelect = document.getElementById("editPurchaseCategory");
+      catSelect.innerHTML = appState.customCategories
+        .map(c => `<option value="${c}" ${c === item.category ? "selected" : ""}>${c}</option>`)
+        .join("");
+
+      const modal = document.getElementById("editPurchaseModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeEditPurchaseModal() {
+      const modal = document.getElementById("editPurchaseModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function saveEditedPurchase() {
+      const id = document.getElementById("editPurchaseId").value;
+      const curr = ensureMonthData(getMonthKey());
+      const item = curr.purchases.find(p => p.id === id);
+      if (item) {
+        item.title = document.getElementById("editPurchaseTitle").value.trim() || item.title;
+        item.amount = Number(document.getElementById("editPurchaseAmount").value) || 0;
+        item.buyer = document.getElementById("editPurchaseBuyer").value;
+        item.category = document.getElementById("editPurchaseCategory").value;
+        saveState();
+      }
+      closeEditPurchaseModal();
+    }
+
+    function deleteEditingPurchase() {
+      const id = document.getElementById("editPurchaseId").value;
+      const curr = ensureMonthData(getMonthKey());
+      curr.purchases = curr.purchases.filter(p => p.id !== id);
+      saveState();
+      closeEditPurchaseModal();
+    }
+
+    // ==================== MODALER ====================
+    function openSettingsModal() {
+      document.getElementById("sbUrlInput").value = localStorage.getItem("vs_sb_url") || "";
+      document.getElementById("sbKeyInput").value = localStorage.getItem("vs_sb_key") || "";
+      const modal = document.getElementById("settingsModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById("settingsModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    async function saveSupabaseConfig() {
+      const url = document.getElementById("sbUrlInput").value;
+      const key = document.getElementById("sbKeyInput").value;
+      const ok = await initSupabase(url, key, true);
+      if (ok) closeSettingsModal();
+    }
+
+    // ==================== RENDERING ====================
+    function renderCategoryButtons() {
+      const container = document.getElementById("categorySelector");
+      container.innerHTML = appState.customCategories.map(cat => {
+        const active = cat === selectedCategory;
+        const cls = active
+          ? "px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300 transition"
+          : "px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 border border-transparent transition";
+        return `<button type="button" onclick="selectCategory('${cat.replace(/'/g, "\\'")}')" class="${cls}">${cat}</button>`;
+      }).join("");
+    }
+
+    function renderAll() {
+      const key = getMonthKey();
+      const curr = ensureMonthData(key);
+
+      // Månadsnamn
+      const monthName = currentDate.toLocaleDateString("sv-SE", { month: "long", year: "numeric" });
+      document.getElementById("currentMonthLabel").textContent = monthName;
+
+      // Uträkningar
+      const totalIncome = (Number(curr.incomeVictor) || 0) + (Number(curr.incomeSara) || 0) + (Number(curr.incomeExtra) || 0);
+      const totalFixed = curr.fixedExpenses.reduce((sum, f) => sum + (Number(f.amount) || 0), 0);
+      const totalMonthlySavings = appState.savingsGoals.reduce((sum, g) => sum + (Number(g.monthly) || 0), 0);
+      const totalSavedCapital = appState.savingsGoals.reduce((sum, g) => sum + (Number(g.saved) || 0), 0);
+      const totalSpent = curr.purchases.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+
+      const disposableBudget = totalIncome - totalFixed - totalMonthlySavings;
+      const remaining = disposableBudget - totalSpent;
+      const pctLeft = disposableBudget > 0 ? Math.max(0, Math.min(100, Math.round((remaining / disposableBudget) * 100))) : 0;
+
+      // Översikt Hero
+      document.getElementById("heroRemainingAmount").textContent = formatKr(remaining);
+      document.getElementById("heroRemainingAmount").className = `text-4xl font-extrabold tracking-tight my-1 ${remaining < 0 ? "text-rose-400" : "text-white"}`;
+      document.getElementById("remainingPercentBadge").textContent = `${pctLeft}% kvar`;
+      document.getElementById("heroSubtext").textContent = `Av ${formatKr(disposableBudget)} i rörlig pott efter fasta utgifter & sparande`;
+      document.getElementById("heroProgressBar").style.width = `${pctLeft}%`;
+      document.getElementById("heroProgressBar").className = `h-full rounded-full transition-all duration-300 ${remaining < 0 ? "bg-rose-500" : "bg-gradient-to-r from-emerald-400 to-teal-300"}`;
+
+      document.getElementById("heroTotalIncome").textContent = formatKr(totalIncome);
+      document.getElementById("heroFixedAndSavings").textContent = formatKr(totalFixed + totalMonthlySavings);
+      document.getElementById("heroSpentAmount").textContent = formatKr(totalSpent);
+
+      // Översikt 4 kort
+      document.getElementById("cardTotalIncome").textContent = formatKr(totalIncome);
+      document.getElementById("cardIncomeSplit").textContent = `Victor ${formatKr(curr.incomeVictor)} · Sara ${formatKr(curr.incomeSara)}`;
+      document.getElementById("cardFixedTotal").textContent = formatKr(totalFixed);
+      document.getElementById("cardFixedCount").textContent = `${curr.fixedExpenses.length} poster`;
+      document.getElementById("cardSavingsMonthly").textContent = formatKr(totalMonthlySavings);
+      document.getElementById("cardSavingsTotal").textContent = `Totalt sparat: ${formatKr(totalSavedCapital)}`;
+      document.getElementById("cardPurchasesTotal").textContent = formatKr(totalSpent);
+      document.getElementById("cardPurchasesCount").textContent = `${curr.purchases.length} köp registrerade`;
+
+      // Kategori-uppdelning på Översikt
+      const catTotals = {};
+      curr.purchases.forEach(p => {
+        catTotals[p.category] = (catTotals[p.category] || 0) + (Number(p.amount) || 0);
+      });
+      const catEntries = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+      const catBreakdownEl = document.getElementById("categoryBreakdownList");
+      if (catEntries.length === 0) {
+        catBreakdownEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-2">Inga rörliga utgifter registrerade denna månad ännu.</p>`;
+      } else {
+        catBreakdownEl.innerHTML = catEntries.map(([cat, sum]) => {
+          const share = totalSpent > 0 ? Math.round((sum / totalSpent) * 100) : 0;
+          return `
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-slate-700">${cat}</span>
+                <span class="text-slate-900 font-bold">${formatKr(sum)} <span class="text-slate-400 font-normal">(${share}%)</span></span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full bg-emerald-500 rounded-full" style="width: ${share}%"></div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Flik 2: Lön & Fasta
+      document.getElementById("incomeVictor").value = curr.incomeVictor || "";
+      document.getElementById("incomeSara").value = curr.incomeSara || "";
+      document.getElementById("incomeExtra").value = curr.incomeExtra || "";
+      document.getElementById("budgetIncomeBadge").textContent = formatKr(totalIncome);
+      document.getElementById("budgetFixedBadge").textContent = formatKr(totalFixed);
+      document.getElementById("budgetDisposableResult").textContent = formatKr(disposableBudget);
+
+      const fixedListEl = document.getElementById("fixedExpensesList");
+      fixedListEl.innerHTML = curr.fixedExpenses.map(f => `
+        <div class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200/70">
+          <input type="text" value="${f.name.replace(/"/g, "&quot;")}" onchange="updateFixedExpense('${f.id}', 'name', this.value)" class="flex-1 min-w-0 bg-transparent text-sm font-semibold text-slate-800 focus:bg-white focus:px-2 focus:rounded-lg focus:outline-none" />
+          <div class="relative w-24 shrink-0">
+            <input type="number" inputmode="numeric" value="${f.amount}" onchange="updateFixedExpense('${f.id}', 'amount', this.value)" class="w-full bg-white border border-slate-200 rounded-lg px-2 py-1 pr-6 text-right text-sm font-bold text-slate-900" />
+            <span class="absolute right-2 top-1.5 text-[11px] text-slate-400">kr</span>
+          </div>
+          <button type="button" onclick="deleteFixedExpense('${f.id}')" class="w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center text-xs font-bold">✕</button>
+        </div>
+      `).join("");
+
+      // Flik 3: Sparande
+      document.getElementById("totalSavedCapitalDisplay").textContent = formatKr(totalSavedCapital);
+      document.getElementById("savingsMonthlyPill").textContent = `+${formatKr(totalMonthlySavings)} / mån`;
+
+      let savedShared = 0, savedVictor = 0, savedSara = 0;
+      appState.savingsGoals.forEach(g => {
+        if (g.owner === "Victor") savedVictor += Number(g.saved) || 0;
+        else if (g.owner === "Sara") savedSara += Number(g.saved) || 0;
+        else savedShared += Number(g.saved) || 0;
+      });
+      document.getElementById("savedSharedSummary").textContent = formatKr(savedShared);
+      document.getElementById("savedVictorSummary").textContent = formatKr(savedVictor);
+      document.getElementById("savedSaraSummary").textContent = formatKr(savedSara);
+
+      const goalsEl = document.getElementById("savingsGoalsList");
+      goalsEl.innerHTML = appState.savingsGoals.map(g => {
+        const badgeColor = g.owner === "Victor"
+          ? "bg-blue-50 text-blue-700"
+          : g.owner === "Sara"
+          ? "bg-pink-50 text-pink-700"
+          : "bg-emerald-50 text-emerald-700";
+
+        const progressHtml = g.target > 0
+          ? `<div class="mt-2">
+               <div class="flex justify-between text-[11px] text-slate-500 mb-1">
+                 <span>Mål: ${formatKr(g.target)}</span>
+                 <span>${Math.min(100, Math.round((g.saved / g.target) * 100))}%</span>
+               </div>
+               <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                 <div class="h-full bg-amber-500 rounded-full" style="width: ${Math.min(100, Math.round((g.saved / g.target) * 100))}%"></div>
+               </div>
+             </div>`
+          : "";
+
+        return `
+          <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-extrabold text-sm text-slate-900">${g.name}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${badgeColor}">${g.owner}</span>
+                </div>
+              </div>
+              <button type="button" onclick="deleteSavingsGoal('${g.id}')" class="text-slate-400 hover:text-rose-500 text-xs font-bold px-1">✕</button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div class="bg-white p-2 rounded-xl border border-slate-200/70">
+                <label class="block text-[10px] font-bold text-slate-400">Spar per månad</label>
+                <div class="flex items-center">
+                  <input type="number" inputmode="numeric" value="${g.monthly}" onchange="updateSavingsGoal('${g.id}', 'monthly', this.value)" class="w-full text-sm font-extrabold text-slate-900 focus:outline-none" />
+                  <span class="text-[11px] text-slate-400">kr</span>
+                </div>
+              </div>
+              <div class="bg-white p-2 rounded-xl border border-slate-200/70">
+                <label class="block text-[10px] font-bold text-slate-400">Totalt sparat saldo</label>
+                <div class="flex items-center">
+                  <input type="number" inputmode="numeric" value="${g.saved}" onchange="updateSavingsGoal('${g.id}', 'saved', this.value)" class="w-full text-sm font-extrabold text-amber-600 focus:outline-none" />
+                  <span class="text-[11px] text-slate-400">kr</span>
+                </div>
+              </div>
+            </div>
+
+            ${progressHtml}
+
+            <button type="button" onclick="depositMonthlyToGoal('${g.id}')" class="w-full py-1.5 bg-amber-100/80 hover:bg-amber-200/70 text-amber-900 font-bold rounded-xl text-xs transition">
+              + Sätt in månadens ${formatKr(g.monthly)} till saldot
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      // Flik 4: Rörliga köp
+      document.getElementById("purchasesTopRemaining").textContent = formatKr(remaining);
+      document.getElementById("purchasesTopRemaining").className = `text-base font-extrabold ${remaining < 0 ? "text-rose-400" : "text-emerald-400"}`;
+      document.getElementById("purchasesListCount").textContent = `${curr.purchases.length} st`;
+
+      let vSpent = 0, sSpent = 0, gSpent = 0;
+      curr.purchases.forEach(p => {
+        if (p.buyer === "Victor") vSpent += Number(p.amount) || 0;
+        else if (p.buyer === "Sara") sSpent += Number(p.amount) || 0;
+        else gSpent += Number(p.amount) || 0;
+      });
+      document.getElementById("splitVictor").textContent = formatKr(vSpent);
+      document.getElementById("splitSara").textContent = formatKr(sSpent);
+      document.getElementById("splitShared").textContent = formatKr(gSpent);
+
+      renderCategoryButtons();
+
+      const renderPurchaseRow = (p) => `
+        <div class="py-3 flex items-center justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5">
+              <span class="font-bold text-sm text-slate-900 truncate">${p.title}</span>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 shrink-0">${p.buyer}</span>
+            </div>
+            <div class="text-[11px] text-slate-400 mt-0.5">${p.category} · ${p.date || ""}</div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="font-extrabold text-sm text-slate-900">-${formatKr(p.amount)}</span>
+            <button type="button" onclick="openEditPurchaseModal('${p.id}')" aria-label="Redigera köp" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs">
+              ✏️
+            </button>
+          </div>
+        </div>
+      `;
+
+      const recentEl = document.getElementById("recentPurchasesList");
+      const allEl = document.getElementById("allPurchasesList");
+
+      if (curr.purchases.length === 0) {
+        recentEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Inga köp registrerade denna månad.</p>`;
+        allEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Inga rörliga utgifter ännu.</p>`;
+      } else {
+        recentEl.innerHTML = curr.purchases.slice(0, 4).map(renderPurchaseRow).join("");
+        allEl.innerHTML = curr.purchases.map(renderPurchaseRow).join("");
+      }
+    }
+
+    // ==================== START ====================
+    window.addEventListener("DOMContentLoaded", () => {
+      loadLocalState();
+      renderAll();
+      const savedUrl = localStorage.getItem("vs_sb_url");
+      const savedKey = localStorage.getItem("vs_sb_key");
+      if (savedUrl && savedKey) {
+        initSupabase(savedUrl, savedKey, false);
+      }
+    });
   </script>
 </body>
 </html>
